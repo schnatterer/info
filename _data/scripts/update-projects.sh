@@ -95,6 +95,7 @@ function fetchProjects() {
 }
 
 function updateProjects() {
+  local -a failedProjects=()
   i=0
   for project in $(yq -r '.projects[].name' "${BASEDIR}"/../projects.yaml); do
     type=$(yq -r ".projects[$i].type" "${BASEDIR}"/../projects.yaml)
@@ -112,7 +113,15 @@ function updateProjects() {
     esac
 
     tmpdir=$(mktemp -d)
-    git clone --bare "${url}" "${tmpdir}"
+    if ! GIT_TERMINAL_PROMPT=0 git clone --bare "${url}" "${tmpdir}"; then
+      failedProjects+=("${project}")
+      rm -rf "${tmpdir}"
+      tmpfile=$(mktemp)
+      yq --yaml-output ".projects[$i].offline = true" "${BASEDIR}/../projects.yaml" >"${tmpfile}"
+      mv "${tmpfile}" "${BASEDIR}/../projects.yaml"
+      i=$((i + 1))
+      continue
+    fi
     cd "${tmpdir}" || exit
     # Avoid failures after firstDate=... using || true
     # https://unix.stackexchange.com/a/580119/
@@ -126,12 +135,17 @@ function updateProjects() {
     echo ${i}: "${project}", commits from "${firstDate}" to "${lastDate}"
     tmpfile=$(mktemp)
     yq --arg val "${firstDate}" ".projects[$i].commits.from=\$val" "${BASEDIR}"/../projects.yaml |
-      jq --arg val "${lastDate}" ".projects[$i].commits.to=\$val" |
+      jq --arg val "${lastDate}" ".projects[$i].commits.to=\$val | del(.projects[$i].offline)" |
       yq --arg val "${nCommits}" --yaml-output ".projects[$i].commits.amount=\$val" >"${tmpfile}"
     mv "${tmpfile}" "${BASEDIR}/../projects.yaml"
-    rm -rf tmp
     i=$((i + 1))
   done
+
+  if ((${#failedProjects[@]})); then
+    printf 'Failed to clone projects:\n' >&2
+    printf '  %s\n' "${failedProjects[@]}" >&2
+    #Dont fail because otherwise the results would not be commited in following GH actions step return 1
+  fi
 }
 
 main "$@"

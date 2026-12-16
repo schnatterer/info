@@ -37,20 +37,20 @@
                     <tr>
                         <td class="col-md-1">
                             {% if project.type == 'GitLab' %}
-                            <img height="16" width="16" style="vertical-align: middle; margin-top: -2px;" title="GitLab" src="/img/icons/gitlab.svg" /> <a href="https://gitlab.com/{{ project.name }}">{{ project.name | replace: "/", "/&#8203;" }}</a>
+                            {% unless project.offline == true %}<img height="16" width="16" style="vertical-align: middle; margin-top: -2px;" title="GitLab" src="/img/icons/gitlab.svg" />{% endunless %} <a href="https://gitlab.com/{{ project.name }}">{{ project.name | replace: "/", "/&#8203;" }}</a>
                             {% elsif project.type == 'Codeberg' %}
-                            <img height="16" width="16" style="vertical-align: middle; margin-top: -2px;" title="Codeberg" src="/img/icons/codeberg.svg" /> <a href="https://codeberg.org/{{ project.name }}">{{ project.name | replace: "/", "/&#8203;" }}</a>
+                            {% unless project.offline == true %}<img height="16" width="16" style="vertical-align: middle; margin-top: -2px;" title="Codeberg" src="/img/icons/codeberg.svg" />{% endunless %} <a href="https://codeberg.org/{{ project.name }}">{{ project.name | replace: "/", "/&#8203;" }}</a>
                             {% else %}
-                            <img height="16" width="16" style="vertical-align: middle; margin-top: -2px;" title="GitHub" src="/img/icons/github.svg" /> <a href="https://github.com/{{ project.name }}">{{ project.name | replace: "/", "/&#8203;" }}</a>
+                            {% unless project.offline == true %}<img height="16" width="16" style="vertical-align: middle; margin-top: -2px;" title="GitHub" src="/img/icons/github.svg" />{% endunless %} <a href="https://github.com/{{ project.name }}">{{ project.name | replace: "/", "/&#8203;" }}</a>
                             {% endif %}
                         </td>
                         <td class="col-md-1">
                             {% if project.type == 'GitLab' %}
-                            <img src="https://img.shields.io/gitlab/stars/{{ project.name }}.svg?style=flat&label=&logo=gitlab&labelColor=000000&logoColor=FFFFFF"/>
+                            {% unless project.offline == true %}<img src="https://img.shields.io/gitlab/stars/{{ project.name }}.svg?style=flat&label=&logo=gitlab&labelColor=000000&logoColor=FFFFFF"/>{% endunless %}
                             {% elsif project.type == 'Codeberg' %}
-                            <img src="https://img.shields.io/gitea/stars/{{ project.name }}?style=flat&label=&logo=Codeberg&labelColor=000000&logoColor=FFFFFF&gitea_url=https%3A%2F%2Fcodeberg.org%2F"/>
+                            {% unless project.offline == true %}<img src="https://img.shields.io/gitea/stars/{{ project.name }}?style=flat&label=&logo=Codeberg&labelColor=000000&logoColor=FFFFFF&gitea_url=https%3A%2F%2Fcodeberg.org%2F"/>{% endunless %}
                             {% else %}
-                            <img src="https://img.shields.io/github/stars/{{ project.name }}.svg?style=flat&label=&logo=github&labelColor=000000"/>
+                            {% unless project.offline == true %}<img src="https://img.shields.io/github/stars/{{ project.name }}.svg?style=flat&label=&logo=github&labelColor=000000"/>{% endunless %}
                             {% endif %}
                         </td>
                         <td class="col-md-3">{{ project.description }}</td>
